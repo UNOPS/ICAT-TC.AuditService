@@ -7,6 +7,7 @@ import { AuditDto } from './dto/audit-dto';
 import { Audit } from './entity/audit.entity';
 import { Pagination } from 'nestjs-typeorm-paginate';
 import { ApiResponse } from '@nestjs/swagger';
+import { ServiceAuth } from 'src/auth/decorators/service-auth.decorator';
 
 @Crud({
     model: {
@@ -35,11 +36,13 @@ export class AuditController implements CrudController<Audit> {
         return this;
       }
 
+      @ServiceAuth()
       @Post()
       create(@Body() auditDto: AuditDto){
         return this.service.create(auditDto);
       }
 
+      @ServiceAuth()
       @Post('log')
       createCountry(@Body() auditDto: AuditDto){
         return this.service.createCountry(auditDto);

@@ -10,10 +10,12 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { ConfigModule } from '@nestjs/config';
 
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { HttpErrorFilter } from './shared/http-error.filter';
 import { ErrorlogModule } from './errorlog/errorlog.module';
 import { AuditCountry } from './audit/entity/auditCountry.entity';
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 
 
 @Module({
@@ -22,6 +24,7 @@ import { AuditCountry } from './audit/entity/auditCountry.entity';
       isGlobal: true,  
     }),
     AuditModule,
+    AuthModule,
     TypeOrmModule.forRoot(
       {
         type: 'mysql',
@@ -65,11 +68,14 @@ import { AuditCountry } from './audit/entity/auditCountry.entity';
   controllers: [
     AppController,
   ],
-  providers: [AppService,
-  {
-   provide: APP_FILTER,
-   useClass: HttpErrorFilter
-  }],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    {
+      provide: APP_FILTER,
+      useClass: HttpErrorFilter,
+    },
+  ],
 })
 export class AppModule {}
 
